@@ -2,11 +2,14 @@
 
 Mô phỏng trực quan hóa 3D một **công ty AI một người** vận hành theo luồng sự kiện có kiểu dữ liệu chặt chẽ (`MockSimulator` + bảng điều khiển tương tác trực tiếp, không gọi LLM hay API ngoài).
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://ai-company-3d-blond.vercel.app/)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-0.186-000000?logo=threedotjs&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6.1-646CFF?logo=vite&logoColor=white)
 ![Zustand](https://img.shields.io/badge/Zustand-5.0-443E38)
+
+> 🌐 **Live Demo trên Vercel:** https://ai-company-3d-blond.vercel.app/
 
 ---
 
@@ -81,6 +84,14 @@ Kiểm tra type-check và build bản production:
 cd ai-company-3d
 npm run build
 ```
+
+### Deploy lên Vercel
+
+- **Root Directory:** `ai-company-3d`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Production URL:** https://ai-company-3d-blond.vercel.app/
 
 ---
 
