@@ -1,4 +1,14 @@
-import { useEffect, useMemo, useRef, type ComponentRef, type RefObject } from "react";
+import {
+  Component,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ErrorInfo,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -7,7 +17,11 @@ import { useCompanyStore } from "../store/useCompanyStore";
 import { AgentFigure } from "./AgentFigure";
 import { DepartmentZones } from "./DepartmentZones";
 import { OrchestratorHub } from "./OrchestratorHub";
-import { acquireSharedAssets, releaseSharedAssets } from "./sharedAssets";
+import {
+  acquireSharedAssets,
+  releaseSharedAssets,
+  type SharedAssets,
+} from "./sharedAssets";
 import { TaskFlows } from "./TaskFlows";
 
 const scratchTarget = new THREE.Vector3();
@@ -121,10 +135,13 @@ interface SceneContentProps {
 }
 
 function SceneContent({ portalRef }: SceneContentProps) {
-  const assets = useMemo(() => acquireSharedAssets(), []);
+  const [assets, setAssets] = useState<SharedAssets | null>(null);
 
   useEffect(() => {
+    const acquired = acquireSharedAssets();
+    setAssets(acquired);
     return () => {
+      setAssets(null);
       releaseSharedAssets();
     };
   }, []);
@@ -133,6 +150,10 @@ function SceneContent({ portalRef }: SceneContentProps) {
     () => AGENTS.filter((agent) => !agent.isOrchestrator),
     [],
   );
+
+  if (!assets) {
+    return null;
+  }
 
   return (
     <>
@@ -175,20 +196,63 @@ function SceneContent({ portalRef }: SceneContentProps) {
   );
 }
 
+interface SceneErrorBoundaryState {
+  hasError: boolean;
+}
+
+class SceneErrorBoundary extends Component<
+  { children: ReactNode },
+  SceneErrorBoundaryState
+> {
+  state: SceneErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): SceneErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error("3D Scene error:", error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          style={{
+            display: "grid",
+            placeItems: "center",
+            width: "100%",
+            height: "100%",
+            color: "#334155",
+            fontSize: "14px",
+            padding: "24px",
+            textAlign: "center",
+          }}
+        >
+          Không thể khởi tạo khung cảnh 3D (WebGL). Vui lòng tải lại trang hoặc kiểm tra trình duyệt.
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export function OfficeScene() {
   const portalRef = useRef<HTMLDivElement | null>(null);
 
   return (
     <div className="scene-container">
-      {/* shadows="percentage" uses PCFShadowMap (avoids deprecated PCFSoftShadowMap) */}
-      <Canvas
-        shadows="percentage"
-        dpr={[1, 2]}
-        camera={{ position: [14, 17.5, 20], fov: 36, near: 0.1, far: 160 }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
-      >
-        <SceneContent portalRef={portalRef} />
-      </Canvas>
+      <SceneErrorBoundary>
+        {/* shadows="percentage" uses PCFShadowMap (avoids deprecated PCFSoftShadowMap) */}
+        <Canvas
+          shadows="percentage"
+          dpr={[1, 2]}
+          camera={{ position: [14, 17.5, 20], fov: 36, near: 0.1, far: 160 }}
+          gl={{ antialias: true, powerPreference: "high-performance" }}
+        >
+          <SceneContent portalRef={portalRef} />
+        </Canvas>
+      </SceneErrorBoundary>
 
       {/* Dedicated DOM portal for drei <Html> labels under R3F 9.8 + React 19 */}
       <div ref={portalRef} className="scene-html-portal" />

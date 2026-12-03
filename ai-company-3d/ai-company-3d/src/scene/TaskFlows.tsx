@@ -20,7 +20,7 @@ function TransferArc({ transfer, assets, onComplete }: TransferArcProps) {
   const cardRef = useRef<THREE.Mesh | null>(null);
   const completedRef = useRef(false);
 
-  const { curve, lineGeometry, lineMaterial } = useMemo(() => {
+  const { curve, lineGeometry, lineMaterial, lineObject } = useMemo(() => {
     const fromAgent = AGENT_MAP[transfer.fromId];
     const toAgent = AGENT_MAP[transfer.toId];
 
@@ -47,8 +47,14 @@ function TransferArc({ transfer, assets, onComplete }: TransferArcProps) {
       transparent: true,
       opacity: 0.85,
     });
+    const line = new THREE.Line(geo, mat);
 
-    return { curve: bezier, lineGeometry: geo, lineMaterial: mat };
+    return {
+      curve: bezier,
+      lineGeometry: geo,
+      lineMaterial: mat,
+      lineObject: line,
+    };
   }, [transfer.fromId, transfer.toId, transfer.color]);
 
   // Explicitly dispose temporary line geometry & material on unmount
@@ -92,8 +98,8 @@ function TransferArc({ transfer, assets, onComplete }: TransferArcProps) {
 
   return (
     <group>
-      {/* Use <threeLine> in TypeScript to avoid SVG <line> type collision */}
-      <threeLine geometry={lineGeometry} material={lineMaterial} />
+      {/* Use <primitive> with THREE.Line to avoid R3F commitUpdate threeLine validation bug */}
+      <primitive object={lineObject} />
       <mesh
         ref={cardRef}
         geometry={assets.geometries.taskCard}
